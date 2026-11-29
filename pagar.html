@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pagamento | Pulso Saúde em Movimento</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0c261e">
+<link rel="icon" href="/favicon.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="/img/icone-180.png">
+<link rel="preload" href="/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/pagar.css">
+
+<!-- Configuração da página de pagamento: tudo que muda fica aqui.
+     api = webhook do n8n "Página de pagamento (API)" (workflow 8); whatsapp = número do funil (só dígitos, com 55). -->
+<script>
+window.PAGAR = {
+  api: "https://n8n.luverisgroup.com.br/webhook/pagar-9d3e5a1c7b4f2086",
+  whatsapp: "5521988784380"
+};
+</script>
+</head>
+<body>
+
+<header class="topo">
+  <img src="/img/logo.png" width="150" height="72" alt="Pulso Saúde em Movimento">
+</header>
+
+<main class="miolo">
+
+  <!-- carregando -->
+  <section class="cartao" id="v-carregando" aria-live="polite">
+    <div class="estado"><span class="giro" aria-hidden="true"></span><p>Preparando o seu pagamento…</p></div>
+  </section>
+
+  <!-- Pix aguardando -->
+  <section class="cartao" id="v-pix" hidden>
+    <p class="aviso aviso--espera" role="status"><span class="giro giro--p" aria-hidden="true"></span><span>Aguardando o pagamento no app do seu banco… <strong>(atualiza sozinho)</strong></span></p>
+
+    <p class="rotulo">Valor a pagar via Pix</p>
+    <p class="valor" data-valor></p>
+    <p class="produto" data-produto></p>
+
+    <div class="qr" id="qr-caixa"><img id="qr-img" alt="QR Code do Pix" width="240" height="240"></div>
+
+    <div class="copia">
+      <p class="copia__titulo">Pix copia e cola <span>(cole no app do seu banco)</span></p>
+      <button type="button" class="btn" id="btn-copiar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg><span id="btn-copiar-txt">Copiar código Pix</span></button>
+      <textarea id="codigo" readonly rows="5" aria-label="Código Pix copia e cola"></textarea>
+    </div>
+
+    <p class="validade" id="validade" hidden>Este Pix vale por mais <strong id="relogio">--:--</strong></p>
+    <p class="nota">Depois de pagar, <strong>não precisa atualizar a página</strong>: assim que o banco confirmar, esta tela avisa e você recebe o guia no WhatsApp.</p>
+    <a class="btn btn--sec" data-voltar href="#">Voltar ao WhatsApp</a>
+  </section>
+
+  <!-- cartão aguardando -->
+  <section class="cartao" id="v-cartao" hidden>
+    <p class="aviso aviso--espera" role="status" id="aviso-cartao"><span class="giro giro--p" aria-hidden="true"></span><span>Aguardando o pagamento… <strong>(atualiza sozinho)</strong></span></p>
+
+    <p class="rotulo">Valor a pagar no cartão</p>
+    <p class="valor" data-valor></p>
+    <p class="produto" data-produto></p>
+
+    <a class="btn" id="btn-cartao" href="#" rel="noopener">Pagar com cartão</a>
+    <p class="nota">Você vai para o <strong>checkout seguro do Mercado Pago</strong>, onde digita os dados do cartão. Depois da aprovação, esta tela confirma sozinha e os arquivos chegam no WhatsApp.</p>
+    <a class="btn btn--sec" data-voltar href="#">Voltar ao WhatsApp</a>
+  </section>
+
+  <!-- pago -->
+  <section class="cartao cartao--centro" id="v-pago" hidden aria-live="polite">
+    <span class="selo" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    <h1>Pagamento confirmado!</h1>
+    <p class="produto" data-produto></p>
+    <p class="nota nota--grande">Estamos enviando os arquivos no seu WhatsApp. Em instantes eles aparecem na conversa.</p>
+    <a class="btn" data-voltar data-abrir href="#">Abrir o WhatsApp</a>
+    <p class="nota" id="redireciona" hidden>Abrindo o WhatsApp em <strong id="contagem">8</strong> s…</p>
+  </section>
+
+  <!-- expirado -->
+  <section class="cartao cartao--centro" id="v-expirado" hidden>
+    <h1>Este pagamento expirou</h1>
+    <p class="nota nota--grande">Sem problema: peça um novo pelo WhatsApp que a Clara gera na hora.</p>
+    <a class="btn" data-voltar data-novo href="#">Pedir um novo pagamento</a>
+  </section>
+
+  <!-- link inválido -->
+  <section class="cartao cartao--centro" id="v-invalido" hidden>
+    <h1>Não encontramos este pagamento</h1>
+    <p class="nota nota--grande">O link pode estar incompleto. Volte ao WhatsApp e peça o pagamento de novo.</p>
+    <a class="btn" data-voltar href="#">Voltar ao WhatsApp</a>
+  </section>
+
+  <!-- sem conexão -->
+  <section class="cartao cartao--centro" id="v-erro" hidden aria-live="polite">
+    <h1>Sem conexão agora</h1>
+    <p class="nota nota--grande">Não consegui carregar o pagamento. Tentando de novo…</p>
+    <button type="button" class="btn btn--sec" id="btn-tentar">Tentar agora</button>
+  </section>
+
+  <p class="rodape">Pagamento processado pelo Mercado Pago. Pulso Saúde em Movimento.</p>
+</main>
+
+<script src="/pagar.js" defer></script>
+</body>
+</html>

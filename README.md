@@ -6,7 +6,9 @@ Página de boas-vindas (estática, sem build) que serve de destino dos anúncios
 - `app.js` — gera o código curto (`ref XXXXX`), monta o link do WhatsApp e, no clique, dispara `Lead` e `Contact` do pixel (eventID `lead-<código>` / `contact-<código>`), envia código/fbp/fbc/UTM/ad_id ao `refEndpoint` e mostra a tela "Abrindo o seu WhatsApp…". Tudo é à prova de falha: se o pixel ou o endpoint não responderem, o botão continua abrindo o WhatsApp.
 - `privacidade.html` — política de privacidade (o pixel exige aviso; já cita o envio da compra à Meta com dados criptografados).
 - `fonts/` e `img/` — fonte (Instrument Sans, licença OFL) e imagens, tudo hospedado aqui.
+- `pagar.html`, `pagar.css`, `pagar.js` — **página de pagamento** (`/pagar?t=<token do pedido>`): mostra o Pix (valor, QR, botão *Copiar código Pix*, validade) ou o botão do cartão (checkout do Mercado Pago), confirma sozinha quando o pagamento cai e leva de volta ao WhatsApp. Lê o pedido na API do n8n (workflow 8 do funil, `builder/mk_pagar.py`); o bloco `window.PAGAR` no topo do `pagar.html` guarda a URL da API e o número do WhatsApp. O token é aleatório e não revela telefone nem nome. Não carrega pixel (a compra vai para a Meta pelo servidor).
 - `vercel.json` — URLs limpas e cache.
+- `teste/teste-pagar.js` — teste da página de pagamento com a API simulada (Pix, confirmação, cartão, expirado, link inválido, sem conexão, 390 e 320 px): `NODE_PATH=$(npm root -g) node teste/teste-pagar.js` (deve terminar em `TUDO OK`).
 - `teste/teste-pv.js` — teste de ponta a ponta (Playwright, celular 390×844). Lê pixel, número e mensagem de `window.PULSO`, então vale para qualquer produto: `NODE_PATH=$(npm root -g) node teste/teste-pv.js` (deve terminar em `TUDO OK`).
 
 Deploy: conectar este repositório à Vercel (Framework: Other, sem build command, output = raiz) e apontar o subdomínio (`pulsosaude.luverisgroup.com.br`). Hoje o push em `main` publica direto.
