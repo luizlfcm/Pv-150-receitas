@@ -31,6 +31,7 @@ let falhas = 0; const ok = (c, m) => { console.log((c?'OK   ':'FALHOU ')+m); if(
   const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const btn = await pg.$eval('[data-wa]', a => { const r = a.getBoundingClientRect(); return { top:r.top, bottom:r.bottom, href:a.href }; });
   ok(btn.bottom < 844, 'botão aparece na primeira dobra (fundo em ' + Math.round(btn.bottom) + 'px de 844)');
+  const precoTxt = (await pg.locator('.preco').innerText()).replace(/\s/g, ' '); ok(/R\$ 19,99 em pagamento único, com garantia de 7 dias/.test(precoTxt) && !/14,99|a partir/i.test(precoTxt + ' ' + (await pg.content()).match(/og:description" content="[^"]*/)[0]), 'preço da página bate com o funil (R$ 19,99, sem "a partir de"): ' + precoTxt);
   const m = btn.href.match(new RegExp('^https://wa\\.me/' + cfg.whatsapp + '\\?text=(.+)$')); ok(!!m, 'link do WhatsApp correto');
   const txt = decodeURIComponent(m[1]); ok(new RegExp('^' + esc(cfg.mensagem) + ' \\(ref [A-HJ-NP-Z2-9]{5}\\)$').test(txt), 'mensagem pronta com código: ' + txt);
   const code = txt.match(/ref (\w{5})/)[1];
